@@ -112,9 +112,7 @@ export async function pause(ms = 1200): Promise<void> {
 }
 
 export async function navigate(client: CDPClient, url: string): Promise<void> {
-  const loadPromise = client.Page.loadEventFired();
-  await client.Page.navigate({ url });
-  await loadPromise;
+  await Promise.all([client.Page.loadEventFired(), client.Page.navigate({ url })]);
 }
 
 export async function waitForSelector(

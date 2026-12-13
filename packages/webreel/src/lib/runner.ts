@@ -7,6 +7,7 @@ import {
   type OverlayTheme,
   RecordingContext,
   connectCDP,
+  connectRemoteCDP,
   launchChrome,
   navigate,
   waitForSelector,
@@ -150,12 +151,30 @@ export async function runVideo(
   if (config.clickDwell !== undefined) ctx.setClickDwell(config.clickDwell);
   const initialCursor = ctx.getCursorPosition();
 
-  const chrome = await launchChrome({ headless: shouldRecord });
+  const remoteEndpoint = process.env.WEBREEL_CDP_ENDPOINT;
+  const baseUrl = config.baseUrl ?? "";
+  const url = resolveUrl(config.url, baseUrl, configDir);
+  if (remoteEndpoint) {
+    const navigationUrls = [
+      url,
+      ...config.steps.flatMap((step) =>
+        step.action === "navigate" ? [resolveUrl(step.url, baseUrl, configDir)] : [],
+      ),
+    ];
+    if (navigationUrls.some((address) => !/^https?:\/\//i.test(address))) {
+      throw new Error(
+        "Remote Chrome needs HTTP or HTTPS URLs reachable from the browser",
+      );
+    }
+  }
+  const chrome = remoteEndpoint ? null : await launchChrome({ headless: shouldRecord });
   let clientRef: CDPClient | null = null;
   let recorder: Recorder | null = null;
 
   try {
-    const client = await connectCDP(chrome.port);
+    const client = chrome
+      ? await connectCDP(chrome.port)
+      : await connectRemoteCDP(remoteEndpoint!);
     clientRef = client;
     await client.Page.enable();
     await client.Runtime.enable();
@@ -165,9 +184,6 @@ export async function runVideo(
       deviceScaleFactor: zoom,
       mobile: false,
     });
-
-    const baseUrl = config.baseUrl ?? "";
-    const url = resolveUrl(config.url, baseUrl, configDir);
 
     await navigate(client, url);
 
@@ -461,7 +477,7 @@ export async function runVideo(
       }
     }
     try {
-      chrome.kill();
+      chrome?.kill();
     } catch (err) {
       console.warn("Failed to kill Chrome process:", err);
     }

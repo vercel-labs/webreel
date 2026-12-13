@@ -55,6 +55,12 @@ Output is written to `videos/my-video.mp4`. Set the `output` field to use `.gif`
 
 Chrome and ffmpeg are auto-downloaded to `~/.webreel` on first use, or you can set `CHROME_PATH`, `CHROME_HEADLESS_PATH`, and `FFMPEG_PATH`.
 
+## Record in an existing Chrome
+
+Set `WEBREEL_CDP_ENDPOINT` to the browser-level WebSocket URL when your demo needs a Chrome you already manage. For example, you can use the CDP URL of a dedicated [Cloudbrowser Chrome](https://cloudbrowser.tv/virtual-browser) and use its existing profile. Use `wss://` for hosted Chrome or `ws://` for loopback on your machine. Put the URL in your environment through your secret store.
+
+Run `webreel record` or `webreel preview` as usual. Webreel opens and closes a recording tab in that browser and leaves the browser running. The demo URLs must be reachable as HTTP or HTTPS from the browser. Use a test profile if the session can access private pages. Video encoding and output files stay on the machine running Webreel.
+
 ## Next steps
 
 - [Configuration](/configuration) - all config options
