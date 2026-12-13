@@ -1,4 +1,5 @@
 export type CDPClient = {
+  modifierKey?: "cmd" | "ctrl";
   close: () => Promise<void>;
   Runtime: {
     enable: () => Promise<void>;

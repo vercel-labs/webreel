@@ -31,6 +31,7 @@ export async function connectRemoteCDP(endpoint: string): Promise<CDPClient> {
 
   let targetId: string | undefined;
   try {
+    const { userAgent } = await client.Browser.getVersion();
     ({ targetId } = await client.Target.createTarget({ url: "about:blank" }));
     const { sessionId } = await client.Target.attachToTarget({
       targetId,
@@ -38,6 +39,7 @@ export async function connectRemoteCDP(endpoint: string): Promise<CDPClient> {
     });
     const ownedTargetId = targetId;
     return {
+      modifierKey: /\bMacintosh\b/.test(userAgent) ? "cmd" : "ctrl",
       async close() {
         try {
           const { success } = await client.Target.closeTarget({

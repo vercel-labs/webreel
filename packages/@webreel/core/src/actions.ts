@@ -251,11 +251,8 @@ async function cursorUp(ctx: RecordingContext, client: CDPClient): Promise<void>
   });
 }
 
-export function resolveMod(mod: string): string {
-  if (mod.toLowerCase() === "mod") {
-    return process.platform === "darwin" ? "cmd" : "ctrl";
-  }
-  return mod;
+export function resolveMod(mod: string, modifierKey = modKey()): string {
+  return mod.toLowerCase() === "mod" ? modifierKey : mod;
 }
 
 export function modifierFlag(mod: string): number {
@@ -320,8 +317,9 @@ export async function clickAt(
   client: CDPClient,
   x: number,
   y: number,
-  modifiers?: string[],
+  requestedModifiers?: string[],
 ): Promise<void> {
+  const modifiers = requestedModifiers?.map((mod) => resolveMod(mod, client.modifierKey));
   const flag = modifiersToFlag(modifiers);
   const labels: string[] = [];
   if (modifiers?.length) {
@@ -532,7 +530,7 @@ export async function pressKey(
   for (const p of parts) {
     const lower = p.toLowerCase();
     if (["cmd", "ctrl", "meta", "control", "shift", "alt", "mod"].includes(lower)) {
-      modifiers.push(p);
+      modifiers.push(resolveMod(p, client.modifierKey));
     } else {
       mainKey = p;
     }

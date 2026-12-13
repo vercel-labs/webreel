@@ -15,6 +15,11 @@ function browser() {
       attachToTarget: vi.fn().mockResolvedValue({ sessionId: "recording-session" }),
       closeTarget: vi.fn().mockResolvedValue({ success: true }),
     },
+    Browser: {
+      getVersion: vi
+        .fn()
+        .mockResolvedValue({ userAgent: "Mozilla/5.0 (X11; Linux x86_64)" }),
+    },
     Page: {
       navigate: vi.fn().mockResolvedValue({}),
     },
@@ -29,6 +34,7 @@ describe("connectRemoteCDP", () => {
     const remote = browser();
     connect.mockResolvedValue(remote as unknown as CDP.Client);
     const recording = await connectRemoteCDP(endpoint);
+    expect(recording.modifierKey).toBe("ctrl");
     expect(connect).toHaveBeenCalledWith({ target: endpoint, local: true });
     expect(remote.Target.attachToTarget).toHaveBeenCalledWith({
       targetId: "new-tab",
