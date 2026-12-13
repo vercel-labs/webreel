@@ -1,6 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import type { CDPClient } from "../types.js";
 import {
+  clickAt,
   modKey,
+  pressKey,
   RecordingContext,
   resolveMod,
   modifierFlag,
@@ -47,6 +50,30 @@ describe("resolveMod", () => {
     const mixed = resolveMod("Mod");
     expect(lower).toBe(upper);
     expect(lower).toBe(mixed);
+  });
+});
+
+describe("remote browser modifiers", () => {
+  it("uses the browser modifier for keyboard shortcuts and clicks", async () => {
+    const dispatchKeyEvent = vi.fn().mockResolvedValue(undefined);
+    const dispatchMouseEvent = vi.fn().mockResolvedValue(undefined);
+    const client = {
+      modifierKey: "ctrl",
+      Input: { dispatchKeyEvent, dispatchMouseEvent },
+      Runtime: { evaluate: vi.fn().mockResolvedValue({ result: { value: null } }) },
+    } as unknown as CDPClient;
+    const context = new RecordingContext();
+    context.setCursorPosition(20, 20);
+    context.setClickDwell(0);
+
+    await pressKey(context, client, "mod+a");
+    await clickAt(context, client, 20, 20, ["mod"]);
+    expect(dispatchKeyEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ key: "a", modifiers: 2 }),
+    );
+    expect(dispatchMouseEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "mousePressed", modifiers: 2 }),
+    );
   });
 });
 

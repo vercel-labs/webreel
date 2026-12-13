@@ -33,6 +33,7 @@ To override the auto-downloaded binaries, set these environment variables:
 - `CHROME_PATH` - path to a Chrome or Chromium binary (used for preview)
 - `CHROME_HEADLESS_PATH` - path to a chrome-headless-shell binary (used for recording)
 - `FFMPEG_PATH` - path to an ffmpeg binary
+- `WEBREEL_CDP_ENDPOINT` for a user-authorized browser-level WebSocket used by `record` and `preview`. Keep the URL in the environment and use HTTP or HTTPS pages reachable from that browser.
 
 If a recording fails with "No inspectable targets" or similar browser errors, the issue is almost certainly in the webreel config (wrong `waitFor`, missing element, timing), not a missing browser. Check the config and use `--verbose` to debug.
 

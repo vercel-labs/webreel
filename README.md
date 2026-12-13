@@ -135,6 +135,10 @@ webreel preview hero
 webreel preview hero --verbose
 ```
 
+### Use an existing Chrome
+
+Set `WEBREEL_CDP_ENDPOINT` to a browser-level WebSocket URL for `record` or `preview`. Hosted endpoints use `wss://`. Webreel opens and closes its own recording tab and leaves the Chrome process running. Use HTTP or HTTPS pages reachable from Chrome. See the [remote Chrome setup](https://webreel.dev/quick-start#record-in-an-existing-chrome).
+
 ### Composite
 
 Re-composite videos from stored raw recordings and timelines without re-recording:
