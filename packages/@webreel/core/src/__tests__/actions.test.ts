@@ -8,10 +8,29 @@ import {
   modLabel,
   modKeyInfo,
   resolveCommands,
+  clickAt,
   KEY_CODES,
   CHAR_CODES,
   SHORTCUT_COMMANDS,
 } from "../actions.js";
+import type { CDPClient } from "../types.js";
+
+function createMockClient() {
+  const evaluations: string[] = [];
+  const client = {
+    Runtime: {
+      evaluate: async (params: { expression: string }) => {
+        evaluations.push(params.expression);
+        return { result: {} };
+      },
+    },
+    Input: {
+      dispatchMouseEvent: async () => {},
+      dispatchKeyEvent: async () => {},
+    },
+  } as unknown as CDPClient;
+  return { client, evaluations };
+}
 
 describe("modKey", () => {
   it("returns cmd or ctrl based on platform", () => {
@@ -300,5 +319,19 @@ describe("RecordingContext", () => {
     ctx.setRecorder({ addEvent: (t: string) => events.push(`rec:${t}`) } as never);
     ctx.markEvent("key");
     expect(events).toEqual(["rec:key"]);
+  });
+});
+
+describe("clickAt", () => {
+  it("only places the caret in a text node, keeping native selection over fields", async () => {
+    const ctx = new RecordingContext();
+    ctx.setCursorPosition(10, 10);
+    const { client, evaluations } = createMockClient();
+
+    await clickAt(ctx, client, 10, 10);
+
+    const clickExpr = evaluations.find((e) => e.includes("caretPositionFromPoint"));
+    expect(clickExpr).toBeDefined();
+    expect(clickExpr).toContain("cp.offsetNode.nodeType === Node.TEXT_NODE");
   });
 });
