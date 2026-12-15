@@ -161,6 +161,9 @@ export class Recorder {
   private async captureLoop(client: CDPClient) {
     let lastFrameTime = Date.now();
     let consecutiveErrors = 0;
+    // A page navigation answers "Not attached to an active page" a dozen times within a
+    // few ms; without a pause between retries, that burst alone hits the 10-failures abort.
+    const CAPTURE_RETRY_DELAY_MS = 100;
 
     while (this.running) {
       try {
@@ -216,6 +219,7 @@ export class Recorder {
           );
           break;
         }
+        await new Promise<void>((res) => setTimeout(res, CAPTURE_RETRY_DELAY_MS));
       }
     }
   }
