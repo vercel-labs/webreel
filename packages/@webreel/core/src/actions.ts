@@ -420,12 +420,15 @@ export async function clickAt(
         var sel = window.getSelection();
         if (sel && sel.rangeCount) {
           var cp = document.caretPositionFromPoint(${x}, ${y});
-          if (cp) {
+          // Over an <input>/<textarea>, cp is (field, 0): a document range there pulls the
+          // caret out of the field's own editor, dropping all later typing. Only place the
+          // caret in a text node; otherwise keep the selection the native click already made.
+          if (cp && cp.offsetNode.nodeType === Node.TEXT_NODE) {
             var cr = document.createRange();
             cr.setStart(cp.offsetNode, cp.offset);
             cr.collapse(true);
             sel.removeAllRanges(); sel.addRange(cr); sel.collapseToStart();
-          } else {
+          } else if (!cp) {
             sel.removeAllRanges();
           }
         }
