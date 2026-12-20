@@ -19,7 +19,7 @@ If the project already has webreel in its dependencies, skip this step.
 
 ## Prerequisites
 
-webreel requires Chrome and ffmpeg, but you do NOT need to install them manually. Both are automatically downloaded to `~/.webreel` on first run if not already present. Do not install Chrome or Chromium via puppeteer, playwright, or any other tool. webreel manages its own browser.
+webreel automatically downloads Chrome and ffmpeg to `~/.webreel` on first run if not already present. On Apple Silicon without Rosetta 2, install a native arm64 ffmpeg on your PATH or set `FFMPEG_PATH` to its executable. Do not install Chrome or Chromium via puppeteer, playwright, or any other tool. webreel manages its own browser.
 
 To download dependencies explicitly, or to fix corrupted/broken binaries:
 

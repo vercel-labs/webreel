@@ -15,6 +15,8 @@ Define steps in a JSON config (clicks, key presses, drags, pauses) and webreel d
 
 Chrome and ffmpeg are downloaded automatically on first use to `~/.webreel` if not already installed.
 
+On Apple Silicon without Rosetta 2, install a native arm64 ffmpeg on your PATH or set `FFMPEG_PATH` to its executable.
+
 ## Quick Start
 
 ```bash

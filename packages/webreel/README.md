@@ -118,6 +118,8 @@ webreel preview hero
 
 Download Chrome and ffmpeg to `~/.webreel`. Both are also auto-downloaded on first run. Use `--force` to fix corrupted or broken binaries.
 
+On Apple Silicon without Rosetta 2, install a native arm64 ffmpeg on your PATH or set `FFMPEG_PATH` to its executable.
+
 ```bash
 webreel install
 webreel install --force

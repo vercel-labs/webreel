@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import {
   fetchJson,
   downloadAndExtract,
@@ -97,10 +97,43 @@ async function downloadEvermeet(cacheDir: string): Promise<string> {
   throw new Error("Downloaded ffmpeg but could not locate binary");
 }
 
+function canRunFfmpeg(binary: string): boolean {
+  try {
+    execFileSync(binary, ["-version"], { stdio: "ignore", timeout: 5_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function ensureAppleSiliconFfmpeg(cached: string | null): Promise<string> {
+  if (cached && canRunFfmpeg(cached)) return cached;
+
+  const system = systemFfmpeg();
+  if (system) return system;
+
+  const message =
+    "No usable ffmpeg found on Apple Silicon. Install a native arm64 ffmpeg on PATH " +
+    "or set FFMPEG_PATH to its executable. The automatic macOS download requires Rosetta 2.";
+  if (cached) throw new Error(message);
+
+  // Preserve the first-run download on machines that can execute it through Rosetta.
+  try {
+    const downloaded = await downloadEvermeet(FFMPEG_CACHE_DIR);
+    if (canRunFfmpeg(downloaded)) return downloaded;
+  } catch (err) {
+    throw new Error(message, { cause: err });
+  }
+  throw new Error(message);
+}
+
 export async function ensureFfmpeg(): Promise<string> {
   if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
 
   const bin = findBinaryInDir(FFMPEG_CACHE_DIR, binaryName());
+  if (process.platform === "darwin" && process.arch === "arm64") {
+    return ensureAppleSiliconFfmpeg(bin);
+  }
   if (bin) return bin;
 
   try {

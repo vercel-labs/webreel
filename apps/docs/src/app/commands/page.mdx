@@ -161,6 +161,8 @@ Raw video and timeline data are stored in `.webreel/raw/` and `.webreel/timeline
 
 Download Chrome and ffmpeg to `~/.webreel`. Both are also auto-downloaded on first run, but this command lets you pre-fetch dependencies or fix corrupted binaries.
 
+On Apple Silicon without Rosetta 2, install a native arm64 ffmpeg on your PATH or set `FFMPEG_PATH` to its executable.
+
 ```bash
 webreel install
 webreel install --force
